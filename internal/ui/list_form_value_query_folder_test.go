@@ -9,8 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
 	"github.com/boffik/onebase/internal/auth"
 	"github.com/boffik/onebase/internal/configcheck"
 	"github.com/boffik/onebase/internal/dbtest"
@@ -18,6 +16,8 @@ import (
 	"github.com/boffik/onebase/internal/project"
 	"github.com/boffik/onebase/internal/runtime"
 	"github.com/boffik/onebase/internal/storage"
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 )
 
 func TestUIListFormValueQueryFoldersMatrix(t *testing.T) {
