@@ -12,7 +12,7 @@ import (
 	"github.com/boffik/onebase/internal/auth"
   "github.com/boffik/onebase/internal/dbtest"
 	"github.com/boffik/onebase/internal/metadata"
-  "github.com/ivantit66/onebase/internal/storage"
+  "github.com/boffik/onebase/internal/storage"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )

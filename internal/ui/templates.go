@@ -10,7 +10,6 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/boffik/onebase/internal/csssafe"
 	"github.com/boffik/onebase/internal/i18n"
 	"github.com/boffik/onebase/internal/metadata"
 	processorpkg "github.com/boffik/onebase/internal/processor"
@@ -18,12 +17,6 @@ import (
 	"github.com/boffik/onebase/internal/richtext"
 	"github.com/boffik/onebase/internal/storage"
 	"github.com/google/uuid"
-	"github.com/boffik/onebase/internal/i18n"
-	"github.com/boffik/onebase/internal/metadata"
-	processorpkg "github.com/ivantit66/onebase/internal/processor"
-	reportpkg "github.com/ivantit66/onebase/internal/report"
-	"github.com/boffik/onebase/internal/richtext"
-	"github.com/boffik/onebase/internal/storage"
 	"github.com/shopspring/decimal"
 )
 
