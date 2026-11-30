@@ -10,13 +10,20 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/boffik/onebase/internal/csssafe"
+	"github.com/boffik/onebase/internal/i18n"
+	"github.com/boffik/onebase/internal/metadata"
+	processorpkg "github.com/boffik/onebase/internal/processor"
+	reportpkg "github.com/boffik/onebase/internal/report"
+	"github.com/boffik/onebase/internal/richtext"
+	"github.com/boffik/onebase/internal/storage"
 	"github.com/google/uuid"
-	"github.com/ivantit66/onebase/internal/i18n"
-	"github.com/ivantit66/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/i18n"
+	"github.com/boffik/onebase/internal/metadata"
 	processorpkg "github.com/ivantit66/onebase/internal/processor"
 	reportpkg "github.com/ivantit66/onebase/internal/report"
-	"github.com/ivantit66/onebase/internal/richtext"
-	"github.com/ivantit66/onebase/internal/storage"
+	"github.com/boffik/onebase/internal/richtext"
+	"github.com/boffik/onebase/internal/storage"
 	"github.com/shopspring/decimal"
 )
 
@@ -30,6 +37,7 @@ type managedTPColumnJSON struct {
 	RefFilter   string `json:"refFilter,omitempty"`
 	AllowCreate bool   `json:"allowCreate,omitempty"`
 	Enum        bool   `json:"enum,omitempty"`
+	DateMode    string `json:"dateMode,omitempty"`
 	// Virtual — колонка показывается, но не хранится (#845). Флаг нужен клиенту:
 	// такая колонка не редактируется и НЕ попадает в tp_json при отправке формы.
 	Virtual bool `json:"virtual,omitempty"`
@@ -537,6 +545,25 @@ func templateFuncs(bundle *i18n.Bundle) template.FuncMap {
 		"choiceDropdownCollapsed": func(element *metadata.FormElement) bool {
 			return element != nil && element.ChoiceDropdown != nil && !*element.ChoiceDropdown
 		},
+		// refOptionLabel — подпись текущего значения ссылочного поля для видимого
+		// текста ввода по строке (input_by_string). Значение хранится UUID, а
+		// оператору нужен текст: берём подпись варианта, загруженного сервером;
+		// варианта нет (значение вне отбора или страницы) — пусто, и тогда поле
+		// остаётся пустым, а не показывает UUID.
+		"refOptionLabel": func(ctx map[string]any, element *metadata.FormElement, field string) string {
+			selected := formContextValue(ctx, field)
+			if selected == "" {
+				return ""
+			}
+			for _, row := range managedRefOptionRows(ctx, element, field) {
+				if refValueString(row["id"]) == selected {
+					if label, _ := row["_label"].(string); label != "" {
+						return label
+					}
+				}
+			}
+			return ""
+		},
 		// adminOnlyLocked — поле заперто, потому что смотрит не администратор.
 		// Тот же запрет входит в ответы событий формы и в разбор записи: иначе
 		// ложное readonly_when разблокировало бы поле после первого round trip.
@@ -703,6 +730,18 @@ func templateFuncs(bundle *i18n.Bundle) template.FuncMap {
 		"tableHeaderVars": func(el *metadata.FormElement) template.CSS {
 			_, vars := metadata.FormTableHeaderColors(el)
 			return template.CSS(vars) //nolint:gosec // G203: цвета прошли csssafe.Color, иначе пустая строка
+		},
+		// elGroupStyle — style группы: фон и раскладка. Рамки и внутренних отступов
+		// здесь НЕТ: они в CSS (.form-group-box и .ob-group-plain), иначе ключ
+		// bordered: false не мог бы их снять (inline-стиль сильнее класса), а вид
+		// формы — переопределить оформление группы своим.
+		"elGroupStyle": func(el *metadata.FormElement) template.CSS {
+			return template.CSS(metadata.FormElementBackgroundCSS(el) + metadata.FormElementLayoutCSS(el)) //nolint:gosec // G203: оба слагаемых нормализованы (csssafe.Color и словари раскладки)
+		},
+		// groupPlainClass — класс группы без рамки: одна строка на шаблон,
+		// холст и предпросмотр конструктора (metadata.FormGroupPlainClass).
+		"groupPlainClass": func() string {
+			return metadata.FormGroupPlainClass
 		},
 		"elFill": func(el *metadata.FormElement) bool {
 			return metadata.FormElementFillsHeight(el)
@@ -1321,10 +1360,15 @@ func templateFuncs(bundle *i18n.Bundle) template.FuncMap {
 			cols := make([]managedTPColumnJSON, 0, len(plan)+len(virtual))
 			for _, column := range plan {
 				field := column.Field
+				dateMode := ""
+				if column.Element != nil {
+					dateMode = column.Element.DateMode
+				}
 				cols = append(cols, managedTPColumnJSON{
 					ID:          field.Name,
 					Name:        field.DisplayName(lang),
 					Type:        string(field.Type),
+					DateMode:    dateMode,
 					Ref:         field.RefEntity,
 					RefFilter:   filters[tpName+"."+field.Name],
 					AllowCreate: field.RefEntity != "" && field.InlineCreateEnabled(true) && refWriteAllowed(refWriteAccess, field.RefEntity),
@@ -1404,6 +1448,20 @@ func templateFuncs(bundle *i18n.Bundle) template.FuncMap {
 				parts = append(parts, part)
 			}
 			return strings.Join(parts, ",")
+		},
+		"managedTPDateModesJSON": func(plan []managedTPColumn) (string, error) {
+			modes := make(map[string]string)
+			for _, column := range plan {
+				if column.Field.Type == metadata.FieldTypeDate && column.Element != nil &&
+					column.Element.DateMode == metadata.FormDateModeDate {
+					modes[column.Field.Name] = metadata.FormDateModeDate
+				}
+			}
+			if len(modes) == 0 {
+				return "{}", nil
+			}
+			encoded, err := json.Marshal(modes)
+			return string(encoded), err
 		},
 		// managedTPHiddenColsJSON — имена скрытых колонок для перерисовки
 		// таблицы после события формы: ячейка остаётся в DOM (иначе значение
@@ -1595,7 +1653,7 @@ func templateSource() string {
 
 const tplHead = `
 {{define "head"}}<!DOCTYPE html>
-<html lang="ru"><head><meta charset="UTF-8">
+<html lang="ru"{{if .Cfg.NewStyleFormStyle}} class="ob-style-new"{{end}}><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1e293b">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1621,6 +1679,7 @@ const tplHead = `
   "imageArea" (t (or $.Lang "ru") "Область просмотра изображения")
 )}}</script>
 {{messagesMeta .}}<script src="/static/ui.js"></script>
+{{if .Cfg.NewStyleFormStyle}}<link rel="stylesheet" href="/static/theme-new-style.css">{{end}}
 <style>
 .ob-embedded .topbar,.ob-embedded .subsys-bar,.ob-embedded #ob-nav{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1719,6 +1778,12 @@ tr:hover td{background:#f8fafc}
    но не ставим disabled — клик по ней объясняет причину. */
 .btn[aria-disabled="true"]{opacity:.5}
 .btn-danger{background:#ef4444;color:#fff}.btn-danger:hover{background:#dc2626}
+/* Скрытие элемента состоянием (служебные поля, строка итогов, кнопка
+   возврата порядка колонок, превью картинки). Оформление — в таблице стилей,
+   а не inline-атрибутом: display у .btn и у темы вида перебивает атрибут
+   hidden, поэтому утилита скрытия обязана быть сильнее компонентных правил —
+   !important здесь про состояние, а не про внешний вид. */
+.ob-hidden{display:none !important}
 .form-group{margin-bottom:16px}
 label{display:block;font-size:13px;font-weight:500;margin-bottom:5px;color:#475569}
 input[type=text],input[type=datetime-local],input[type=date],input[type=number],select{width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:14px;outline:none;background:#fff}
@@ -2722,7 +2787,7 @@ const tplForm = `
 {{end}}
 {{end}}{{/* end if not .IsPopup */}}
 
-<div class="card">
+<div class="card ob-form-card">
 <form id="main-form" method="POST" autocomplete="off" data-ob-dirty-watch="1"{{if enterSubmitsForm (index . "Form")}} data-ob-enter-submits="1"{{end}}>
 {{if and (not .IsNew) (index .Values "_version")}}<input type="hidden" name="_version" value="{{index .Values "_version"}}">{{end}}
 {{if .IsPopup}}<input type="hidden" name="_popup" value="1">{{end}}
@@ -2799,11 +2864,11 @@ const tplForm = `
     {{$iv := index $.Values $fn}}
     <div class="img-field" data-ob-image-field="{{$fn}}" data-ob-image-label="{{$flabel}}">
       <input type="hidden" name="{{$fn}}" value="{{$iv}}">
-      <div class="img-preview"{{if not $iv}} style="display:none"{{end}}><button type="button"{{if not (isImageRef $iv)}} disabled{{end}} data-ob-image-view data-ob-readonly-navigation="1" data-ob-image-ref="{{$iv}}" aria-label="{{$flabel}}"><img src="{{if $iv}}/ui/_image/{{$iv}}{{end}}" alt="{{$flabel}}"></button></div>
+      <div class="img-preview{{if not $iv}} ob-hidden{{end}}"><button type="button"{{if not (isImageRef $iv)}} disabled{{end}} data-ob-image-view data-ob-readonly-navigation="1" data-ob-image-ref="{{$iv}}" aria-label="{{$flabel}}"><img src="{{if $iv}}/ui/_image/{{$iv}}{{end}}" alt="{{$flabel}}"></button></div>
       {{if and (not $ro) $.CanWrite}}
       <div class="img-actions">
-        <label class="btn btn-sm btn-secondary">{{t $.Lang "Загрузить…"}}<input type="file" accept="image/*" style="display:none" data-ob-image-upload="/ui/{{lower (str $.Entity.Kind)}}/{{lower $.Entity.Name}}/_image"></label>
-        <button type="button" class="btn btn-sm img-clear-btn" data-ob-image-clear{{if not $iv}} style="display:none"{{end}}>{{t $.Lang "Очистить"}}</button>
+        <label class="btn btn-sm btn-secondary">{{t $.Lang "Загрузить…"}}<input type="file" accept="image/*" class="ob-hidden" data-ob-image-upload="/ui/{{lower (str $.Entity.Kind)}}/{{lower $.Entity.Name}}/_image"></label>
+        <button type="button" class="btn btn-sm img-clear-btn{{if not $iv}} ob-hidden{{end}}" data-ob-image-clear>{{t $.Lang "Очистить"}}</button>
       </div>
       {{end}}
     </div>
@@ -2873,7 +2938,7 @@ const tplForm = `
     </tr>
   {{end}}
   </tbody>
-  <tfoot id="tp-foot-{{$tpName}}" class="tp-footer" style="display:none"><tr>
+  <tfoot id="tp-foot-{{$tpName}}" class="tp-footer ob-hidden"><tr>
     {{range .Fields}}{{if eq (str .Type) "number"}}<td class="tp-total" data-tp-total="{{$tpName}}.{{.Name}}" style="text-align:right;font-variant-numeric:tabular-nums">0</td>{{else}}<td></td>{{end}}{{end}}<td></td>
   </tr></tfoot>
 </table>

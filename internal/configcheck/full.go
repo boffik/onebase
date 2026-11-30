@@ -2,14 +2,14 @@ package configcheck
 
 import (
 	"context"
-	oblog "github.com/ivantit66/onebase/internal/logging"
+	oblog "github.com/boffik/onebase/internal/logging"
 	"os"
 	"path/filepath"
 
-	"github.com/ivantit66/onebase/internal/auth"
-	"github.com/ivantit66/onebase/internal/project"
-	"github.com/ivantit66/onebase/internal/storage"
-	"github.com/ivantit66/onebase/internal/version"
+	"github.com/boffik/onebase/internal/auth"
+	"github.com/boffik/onebase/internal/project"
+	"github.com/boffik/onebase/internal/storage"
+	"github.com/boffik/onebase/internal/version"
 )
 
 // Options tunes the complete configuration validation.
@@ -42,6 +42,13 @@ func RunFullWithOptions(dir string, opts Options) Result {
 	}
 	if appCfgErr == nil {
 		warnings = append(warnings, deprecatedAppConfigWarnings(appCfg)...)
+		if _, err := appCfg.NormalizedUIStyle(); err != nil {
+			issues = append(issues, Issue{
+				File: "config/app.yaml", Code: "config.unknown-ui-style",
+				Message:      err.Error(),
+				SuggestedFix: "Укажите style: classic или style: new-style (либо уберите блок ui).",
+			})
+		}
 		if warning := version.MinimumWarning(appCfg.MinEngineVersion); warning != nil {
 			warnings = append(warnings, Issue{
 				File: "config/app.yaml", Code: "config.min-engine-version",

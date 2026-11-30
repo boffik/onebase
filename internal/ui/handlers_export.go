@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ivantit66/onebase/internal/excel"
+	"github.com/boffik/onebase/internal/excel"
 )
 
 // excelNumberValue keeps values outside Excel's 15-digit precision as text.
