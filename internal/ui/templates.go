@@ -18,6 +18,12 @@ import (
 	"github.com/boffik/onebase/internal/richtext"
 	"github.com/boffik/onebase/internal/storage"
 	"github.com/google/uuid"
+	"github.com/boffik/onebase/internal/i18n"
+	"github.com/boffik/onebase/internal/metadata"
+	processorpkg "github.com/ivantit66/onebase/internal/processor"
+	reportpkg "github.com/ivantit66/onebase/internal/report"
+	"github.com/boffik/onebase/internal/richtext"
+	"github.com/boffik/onebase/internal/storage"
 	"github.com/shopspring/decimal"
 )
 
@@ -241,6 +247,7 @@ func templateFuncs(bundle *i18n.Bundle) template.FuncMap {
 		"listFilterPanelFields": listFilterPanelFields,
 		"listFilterChoices":     listFilterChoices,
 		"lower":                 strings.ToLower,
+		"infoRegDisplayValue":   infoRegDisplayValue,
 		"infoRegKeyValue":       infoRegKeyValue,
 		"gridLayoutAttr":        gridLayoutAttr,
 		"gridOrderAttr":         gridOrderAttr,
@@ -650,10 +657,7 @@ func templateFuncs(bundle *i18n.Bundle) template.FuncMap {
 			return initial
 		},
 		"fieldLabelStyle": func(el *metadata.FormElement) template.CSS {
-			if color := csssafe.Color(el.LabelColor); color != "" {
-				return template.CSS("color:" + color + ";") //nolint:gosec // G203: цвет проверен csssafe.Color
-			}
-			return ""
+			return template.CSS(metadata.FormFieldLabelCSS(el)) //nolint:gosec // G203: validated color
 		},
 
 		// fieldTitleRU достаёт ru-вариант из map[string]string или возвращает fallback.
@@ -712,18 +716,7 @@ func templateFuncs(bundle *i18n.Bundle) template.FuncMap {
 		// страницы и tab_titles_bold набора. Цвет идёт через --ob-tab-color: им
 		// же красится черта активной закладки (правило .managed-tab-btn.active).
 		"tabTitleStyle": func(pages, page *metadata.FormElement) template.CSS {
-			var css string
-			if page != nil {
-				if color := csssafe.Color(page.TitleColor); color != "" {
-					css += "--ob-tab-color:" + color + ";color:" + color + ";"
-				}
-			}
-			if pages != nil && pages.TabTitlesBold {
-				css += "font-weight:700;font-size:15px;"
-			} else if page != nil && page.TitleBold {
-				css += "font-weight:700;"
-			}
-			return template.CSS(css) //nolint:gosec // G203: цвет прошёл csssafe.Color, остальное — константы
+			return template.CSS(metadata.FormTabTitleCSS(pages, page)) //nolint:gosec // G203: validated colors and fixed declarations
 		},
 		"elBackground": func(el *metadata.FormElement) template.CSS {
 			return template.CSS(metadata.FormElementBackgroundCSS(el)) //nolint:gosec // G203: значение прошло csssafe.Color, иначе пустая строка
@@ -3370,6 +3363,7 @@ const tplRegister = `
 <div class="row-top">
   <h2>{{.Register.DisplayName $.Lang}} — {{t $.Lang "движения"}}</h2>
   {{if .CanViewBalances}}<a class="btn btn-sm" href="/ui/register/{{lower .Register.Name}}/balances" style="background:#e2e8f0;color:#475569">{{t $.Lang "Остатки →"}}</a>{{end}}
+  <a class="btn btn-sm" data-ob-register-excel href="{{.ExcelURL}}">Excel ↓</a>
 </div>
 {{template "reg-filter-form" (dict "Fields" .FilterFields "Filter" .Filter "RefOpts" .RefOpts "ShowFromTo" .ShowPeriodFilter "ShowToOnly" false "HasFilters" .HasFilters "ResetURL" (printf "/ui/register/%s" (lower .Register.Name)) "Lang" $.Lang)}}
 <div class="card">
@@ -3401,6 +3395,7 @@ const tplRegister = `
 <div class="row-top">
   <h2>{{.Register.DisplayName $.Lang}} — {{t $.Lang "остатки"}}</h2>
   <a class="btn btn-sm" href="/ui/register/{{lower .Register.Name}}" style="background:#e2e8f0;color:#475569">{{t $.Lang "← Движения"}}</a>
+  <a class="btn btn-sm" data-ob-register-excel href="{{.ExcelURL}}">Excel ↓</a>
 </div>
 {{template "reg-filter-form" (dict "Fields" .FilterFields "Filter" .Filter "RefOpts" .RefOpts "ShowFromTo" false "ShowToOnly" .ShowPeriodFilter "HasFilters" .HasFilters "ResetURL" (printf "/ui/register/%s/balances" (lower .Register.Name)) "Lang" $.Lang)}}
 <div class="card">
@@ -3855,6 +3850,7 @@ const tplInfoReg = `
     {{template "list-refresh" (dict "URL" .RequestURI "Lang" $.Lang)}}
     {{if .CanWrite}}<a class="btn" href="/ui/inforeg/{{lower .InfoReg.Name}}/new">+ {{t $.Lang "Добавить запись"}}</a>{{end}}
   </div>
+  <a class="btn btn-sm" data-ob-register-excel href="{{.ExcelURL}}">Excel ↓</a>
 </div>
 {{template "reg-filter-form" (dict "Fields" .FilterFields "Filter" .Filter "RefOpts" .RefOpts "ShowFromTo" .InfoReg.Periodic "ShowToOnly" false "HasFilters" .HasFilters "ResetURL" .ResetURL "Context" .FilterContext "Lang" $.Lang)}}
 <div style="margin-bottom:8px">{{template "detail-panel-toggle" .}}</div>
@@ -3871,8 +3867,8 @@ const tplInfoReg = `
 {{range .Rows}}{{$row := .}}<tr data-ob-list-row tabindex="-1" aria-selected="false"
   data-ob-detail='{{infoRegDetailPanel $.InfoReg $row $.Lang}}'>
   {{if $.InfoReg.Periodic}}<td>{{index $row "period"}}</td>{{end}}
-  {{range $.InfoReg.Dimensions}}<td>{{$lbl := index $row (printf "%s_label" .Name)}}{{if $lbl}}{{$lbl}}{{else}}{{index $row .Name}}{{end}}</td>{{end}}
-  {{range $.InfoReg.Resources}}<td style="font-weight:600">{{$lbl := index $row (printf "%s_label" .Name)}}{{if $lbl}}{{$lbl}}{{else}}{{index $row .Name}}{{end}}</td>{{end}}
+  {{range $.InfoReg.Dimensions}}<td>{{infoRegDisplayValue . $row}}</td>{{end}}
+  {{range $.InfoReg.Resources}}<td style="font-weight:600">{{infoRegDisplayValue . $row}}</td>{{end}}
   {{if $.CanDelete}}<td>
     <form method="POST" action="{{$.DeleteURL}}" style="display:inline"
           data-ob-confirm="{{t $.Lang "Удалить запись?"}}">
