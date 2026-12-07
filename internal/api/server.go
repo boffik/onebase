@@ -25,6 +25,7 @@ import (
 	"github.com/boffik/onebase/internal/version"
 	"github.com/boffik/onebase/internal/webhook"
 	"github.com/boffik/onebase/internal/websec"
+	"github.com/go-chi/chi/v5"
 )
 
 type Server struct {
