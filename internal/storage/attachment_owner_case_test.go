@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/uuid"
 	"github.com/boffik/onebase/internal/dbtest"
 	"github.com/boffik/onebase/internal/storage"
+	"github.com/google/uuid"
 )
 
 func TestAttachmentOwnerCaseAfterRename(t *testing.T) {

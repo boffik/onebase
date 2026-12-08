@@ -2,12 +2,12 @@ package query_test
 
 import (
 	"context"
-	"github.com/google/uuid"
 	"github.com/boffik/onebase/internal/dbcheck"
 	"github.com/boffik/onebase/internal/dbtest"
 	"github.com/boffik/onebase/internal/metadata"
 	"github.com/boffik/onebase/internal/query"
 	"github.com/boffik/onebase/internal/storage"
+	"github.com/google/uuid"
 	"testing"
 	"time"
 )

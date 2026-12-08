@@ -5,10 +5,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/google/uuid"
 	"github.com/boffik/onebase/internal/configdb"
 	"github.com/boffik/onebase/internal/dbtest"
 	"github.com/boffik/onebase/internal/storage"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
 	"github.com/boffik/onebase/internal/project"

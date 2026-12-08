@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/google/uuid"
 	"github.com/boffik/onebase/internal/metadata"
+	"github.com/google/uuid"
 )
 
 type ftsReindexPart struct {

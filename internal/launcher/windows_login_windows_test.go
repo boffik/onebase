@@ -10,13 +10,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/boffik/onebase/internal/api"
 	"github.com/boffik/onebase/internal/auth"
 	"github.com/boffik/onebase/internal/dsl/interpreter"
 	"github.com/boffik/onebase/internal/runtime"
 	"github.com/boffik/onebase/internal/storage"
 	"github.com/boffik/onebase/internal/ui"
+	"github.com/go-chi/chi/v5"
 )
 
 // Exercise both Enterprise buttons with a real process token, a database

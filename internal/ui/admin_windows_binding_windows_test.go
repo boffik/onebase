@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/boffik/onebase/internal/auth"
+	"github.com/go-chi/chi/v5"
 	"golang.org/x/sys/windows"
 )
 

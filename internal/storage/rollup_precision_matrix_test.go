@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/boffik/onebase/internal/dbtest"
 	"github.com/boffik/onebase/internal/metadata"
 	"github.com/boffik/onebase/internal/storage"
+	"github.com/google/uuid"
 )
 
 func TestRollupExactOpeningBalances(t *testing.T) {
