@@ -7,7 +7,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/ivantit66/onebase/internal/processcontrol"
+	"github.com/boffik/onebase/internal/processcontrol"
 )
 
 // localWindowsURL returns a private URL only for delivery to a window opened

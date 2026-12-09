@@ -3,7 +3,7 @@ package auth_test
 import (
 	"testing"
 
-	"github.com/ivantit66/onebase/internal/auth"
+	"github.com/boffik/onebase/internal/auth"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/windows"
 )

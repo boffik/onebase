@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/ivantit66/onebase/internal/launcher"
+	"github.com/boffik/onebase/internal/launcher"
 	"github.com/spf13/cobra"
 )
 

@@ -2,8 +2,8 @@ package converter_test
 
 import (
 	"fmt"
-	"github.com/ivantit66/onebase/internal/converter"
-	"github.com/ivantit66/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/converter"
+	"github.com/boffik/onebase/internal/metadata"
 	"os"
 	"path/filepath"
 	"strings"
