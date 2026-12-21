@@ -12,7 +12,7 @@ import (
 
 	"github.com/boffik/onebase/internal/project"
 	"github.com/boffik/onebase/internal/scheduler"
-  "github.com/boffik/onebase/internal/storage"
+	"github.com/boffik/onebase/internal/storage"
 )
 
 func TestRegisterAutoBackup_Defaults(t *testing.T) {
