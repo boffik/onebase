@@ -6,7 +6,6 @@ import (
 	"github.com/boffik/onebase/internal/query"
 	"github.com/boffik/onebase/internal/storage"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestQueryLowerUnicode(t *testing.T) {
@@ -19,5 +18,21 @@ func TestQueryLowerUnicode(t *testing.T) {
 			require.Len(t, rows, 1)
 			require.Equal(t, "контакт ёж alice", rows[0]["результат"])
 		}
+	})
+}
+
+func TestQueryUpperUnicode(t *testing.T) {
+	dbtest.ForEachDialect(t, func(t *testing.T, db *storage.DB) {
+		compiled, err := query.Compile(`ВЫБРАТЬ вРеГ(&Текст) КАК Результат, ВРег(NULL) КАК Значение ГДЕ ВРег(&Текст) = &Ожидается`, query.CompileOpts{
+			Dialect: db.Dialect(),
+			Params:  map[string]any{"Текст": "Контакт ёж Alice", "Ожидается": "КОНТАКТ ЁЖ ALICE"},
+		})
+		require.NoError(t, err)
+		rows, _, err := query.Run(context.Background(), db, &compiled)
+		require.NoError(t, err)
+		require.Len(t, rows, 1)
+		require.Equal(t, "КОНТАКТ ЁЖ ALICE", rows[0]["результат"])
+		require.Contains(t, rows[0], "значение")
+		require.Nil(t, rows[0]["значение"])
 	})
 }
