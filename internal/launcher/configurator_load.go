@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ivantit66/onebase/internal/backup"
-	"github.com/ivantit66/onebase/internal/configdb"
-	"github.com/ivantit66/onebase/internal/fsmode"
-	"github.com/ivantit66/onebase/internal/metadata"
-	"github.com/ivantit66/onebase/internal/project"
-	"github.com/ivantit66/onebase/internal/version"
+	"github.com/boffik/onebase/internal/backup"
+	"github.com/boffik/onebase/internal/configdb"
+	"github.com/boffik/onebase/internal/fsmode"
+	"github.com/boffik/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/project"
+	"github.com/boffik/onebase/internal/version"
 	"gopkg.in/yaml.v3"
 )
 
@@ -122,6 +122,13 @@ func (h *handler) loadCfgData(ctx context.Context, b *Base, tab string, lang ...
 		data.AppCopyright = appCfg.Copyright
 		data.AppLicense = appCfg.License
 		data.AppSupport = appCfg.Support
+		// Неизвестное значение показываем как есть: пользователь должен видеть,
+		// что записано в файле, а не пустой список с потерянной опечаткой.
+		if style, styleErr := appCfg.NormalizedUIStyle(); styleErr == nil {
+			data.AppUIStyle = style
+		} else {
+			data.AppUIStyle = appCfg.UI.Style
+		}
 	}
 	if launcherBundle != nil {
 		data.AvailableLangs = launcherBundle.Available()

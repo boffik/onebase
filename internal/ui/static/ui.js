@@ -3730,7 +3730,7 @@ function obSetImageField(wrap, ref) {
     if (hidden) hidden.value = ref;
     var prev = candidate.querySelector('.img-preview');
     if (prev) {
-      prev.style.display = ref ? '' : 'none';
+      prev.classList.toggle('ob-hidden', !ref);
       var img = prev.querySelector('img');
       if (img) {
         if (ref) img.src = '/ui/_image/' + encodeURIComponent(ref);
@@ -3743,7 +3743,7 @@ function obSetImageField(wrap, ref) {
       }
     }
     var clear = candidate.querySelector('.img-clear-btn');
-    if (clear) clear.style.display = ref ? '' : 'none';
+    if (clear) clear.classList.toggle('ob-hidden', !ref);
   });
 }
 window.obSetImageField = obSetImageField;
@@ -3831,7 +3831,13 @@ function obInitFormDelegates() {
     if (toggleNext) {
       e.preventDefault();
       var next = toggleNext.nextElementSibling;
-      if (next) next.style.display = next.style.display === 'none' ? 'block' : 'none';
+      if (next) {
+        // Скрытие меню задаёт таблица стилей (класс), поэтому «сейчас открыто»
+        // определяется вычисленным стилем, а не inline-объявлением: иначе
+        // первый щелчок по кнопке ничего бы не показал.
+        var shown = window.getComputedStyle(next).display !== 'none';
+        next.style.display = shown ? 'none' : 'block';
+      }
       return;
     }
     var refCurrent = e.target.closest('[data-ob-ref-current]');
@@ -3957,7 +3963,7 @@ function obTPEnumOrder() {
 
 // boolFields — список булевых колонок: тип колонки в разметке автоформы больше
 // нигде не виден, а флажок вместо текстового поля нужен и в добавленной строке.
-function addTpRow(tpName, fields, numFields, idx, tbodyOverride, virtualFields, boolFields, dateFields) {
+function addTpRow(tpName, fields, numFields, idx, tbodyOverride, virtualFields, boolFields, dateFields, dateOnlyFields) {
   var tbody = tbodyOverride || document.getElementById('tp-body-' + tpName);
   var table = tbody && tbody.closest ? tbody.closest('table[data-ob-dom-table]') : null;
   var domWritable = !!(table && !obDOMTableReadOnly(table));
@@ -3969,6 +3975,7 @@ function addTpRow(tpName, fields, numFields, idx, tbodyOverride, virtualFields, 
   var bools = Array.isArray(boolFields) ? boolFields : [];
   var choiceContexts={};try{choiceContexts=JSON.parse(tbody.getAttribute("data-tp-choice")||"{}")||{};}catch(e){}
   var dates = Array.isArray(dateFields) ? dateFields : [];
+  var dateOnly = Array.isArray(dateOnlyFields) ? dateOnlyFields : [];
   if (tbody && tbody.getAttribute('data-tp-cmd') === '1') {
     var tdSel = document.createElement('td');
     tdSel.style.textAlign = 'center';
@@ -4056,8 +4063,8 @@ function addTpRow(tpName, fields, numFields, idx, tbodyOverride, virtualFields, 
         inp.setAttribute('data-ob-tp-recalc', '');
       } else if (dates.indexOf(fn) !== -1) {
         // Новая строка простой таблицы — то же поле даты, что у записанных.
-        inp.type = 'datetime-local';
-        inp.step = '1';
+        inp.type = dateOnly.indexOf(fn) !== -1 ? 'date' : 'datetime-local';
+        if (inp.type !== 'date') inp.step = '1';
       } else {
         inp.type = 'text';
       }
@@ -4127,7 +4134,7 @@ function recalcTpTotals(inp) {
     });
     if (totals[fn] !== 0) hasData = true;
   });
-  tfoot.style.display = hasData ? '' : 'none';
+  tfoot.classList.toggle('ob-hidden', !hasData);
 }
 
 obReady(function () {

@@ -1,6 +1,6 @@
 package metadata
 
-import "github.com/ivantit66/onebase/internal/csssafe"
+import "github.com/boffik/onebase/internal/csssafe"
 
 // FormTabTitleCSS styles the title and active underline of a managed-form tab.
 func FormTabTitleCSS(pages, page *FormElement) string {

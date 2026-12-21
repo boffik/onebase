@@ -3,7 +3,7 @@ package project
 import (
 	"errors"
 	"fmt"
-	"github.com/ivantit66/onebase/internal/fsmode"
+	"github.com/boffik/onebase/internal/fsmode"
 	"os"
 	"path/filepath"
 

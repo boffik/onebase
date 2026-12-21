@@ -36,9 +36,9 @@ jobs:
         run: |
           version="test-$(git rev-parse --short=12 HEAD)"
           echo "ONEBASE_BUILD=$version" >> "$GITHUB_ENV"
-          flags="-s -w -X github.com/ivantit66/onebase/internal/version.Build=$version"
-          flags+=" -X github.com/ivantit66/onebase/internal/selfupdate.PublicKey=$RELEASE_PUBLIC_KEY"
-          flags+=" -X github.com/ivantit66/onebase/internal/selfupdate.RequireSignature=1"
+          flags="-s -w -X github.com/boffik/onebase/internal/version.Build=$version"
+          flags+=" -X github.com/boffik/onebase/internal/selfupdate.PublicKey=$RELEASE_PUBLIC_KEY"
+          flags+=" -X github.com/boffik/onebase/internal/selfupdate.RequireSignature=1"
           go build -buildvcs=true -ldflags "$flags" -o "$RUNNER_TEMP/onebase" ./cmd/onebase
       - name: Sign in to OneBase against Samba Active Directory
         run: bash scripts/e2e-ubuntu-kerberos.sh "$RUNNER_TEMP/onebase"

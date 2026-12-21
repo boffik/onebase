@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/boffik/onebase/internal/auth"
+	"github.com/boffik/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/processor"
+	"github.com/boffik/onebase/internal/runtime"
+	"github.com/boffik/onebase/internal/storage"
 	"github.com/go-chi/chi/v5"
-	"github.com/ivantit66/onebase/internal/auth"
-	"github.com/ivantit66/onebase/internal/metadata"
-	"github.com/ivantit66/onebase/internal/processor"
-	"github.com/ivantit66/onebase/internal/runtime"
-	"github.com/ivantit66/onebase/internal/storage"
 	"golang.org/x/net/html"
 )
 
@@ -102,8 +102,11 @@ func gridOrderRendered(t *testing.T, s *Server, u *auth.User) (layout, order str
 	if reset == nil {
 		t.Fatal("нет кнопки «Стандартный порядок колонок»")
 	}
-	style, _ := keyboardHTMLAttr(reset, "style")
-	return layout, order, strings.Contains(style, "display:none")
+	// Скрытие кнопки возврата порядка задаёт класс, а не inline-стиль: иначе
+	// вид формы не смог бы переопределить оформление, а состояние пришлось бы
+	// дублировать в двух местах.
+	className, _ := keyboardHTMLAttr(reset, "class")
+	return layout, order, strings.Contains(className, "ob-hidden")
 }
 
 func TestGridOrder_SavedPerUserAndRendered(t *testing.T) {
