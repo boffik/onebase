@@ -2,10 +2,13 @@ package query_test
 
 import (
 	"context"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
 	"github.com/boffik/onebase/internal/dbtest"
 	"github.com/boffik/onebase/internal/query"
 	"github.com/boffik/onebase/internal/storage"
-	"github.com/stretchr/testify/require"
 )
 
 func TestQueryLowerUnicode(t *testing.T) {
