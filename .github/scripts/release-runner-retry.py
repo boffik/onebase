@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 
-REPO = 'ivanarama/onebase'
+REPO = 'boffik/onebase'
 BASE = f'repos/{REPO}'
 WORKFLOW = '.github/workflows/release.yml'
 BUILDS = {f'Build {os_name}/{arch}' for os_name in ('windows', 'linux', 'darwin')
