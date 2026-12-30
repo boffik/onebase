@@ -6,7 +6,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"github.com/ivantit66/onebase/internal/dsl/coltotal"
+	"github.com/boffik/onebase/internal/dsl/coltotal"
 )
 
 // Табличная часть внутри обработчика (issue #842).
