@@ -13,7 +13,7 @@ import unittest
 from unittest.mock import patch
 
 SCRIPT = Path(__file__).with_name('release-runner-retry.py')
-REPO = 'ivanarama/onebase'
+REPO = 'boffik/onebase'
 PATH = '.github/workflows/release.yml'
 SHA = '657e975760ebd2871fcec91b7b781e11eef875d2'
 RUN = 44558908685

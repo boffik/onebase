@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"html/template"
 
-	"github.com/ivantit66/onebase/internal/configdb"
-	"github.com/ivantit66/onebase/internal/i18n"
-	"github.com/ivantit66/onebase/internal/metadata"
-	"github.com/ivantit66/onebase/internal/report"
-	"github.com/ivantit66/onebase/internal/storage"
+	"github.com/boffik/onebase/internal/configdb"
+	"github.com/boffik/onebase/internal/i18n"
+	"github.com/boffik/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/report"
+	"github.com/boffik/onebase/internal/storage"
 	"gopkg.in/yaml.v3"
 )
 
@@ -636,6 +636,7 @@ type configuratorData struct {
 	AppCopyright     string
 	AppLicense       string
 	AppSupport       string // куда сообщать об ошибках этой конфигурации (план 116)
+	AppUIStyle       string // вид форм: classic | new-style (app.yaml: ui.style)
 	AvailableLangs   []i18n.Lang
 	DSNMasked        string
 	Tab              string             // "tree" | "convert" | "files"

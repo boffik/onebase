@@ -11,7 +11,7 @@ permissions: {}
 jobs:
   retry:
     if: >-
-      github.repository == 'ivanarama/onebase' &&
+      github.repository == 'boffik/onebase' &&
       github.run_attempt == 1 &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow.path == '.github/workflows/release.yml' &&

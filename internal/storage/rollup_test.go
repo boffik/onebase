@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
-	"github.com/ivantit66/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/metadata"
 	"github.com/stretchr/testify/require"
+  "github.com/google/uuid"
 )
 
 func rollupTestDB(t *testing.T) (context.Context, *DB) {

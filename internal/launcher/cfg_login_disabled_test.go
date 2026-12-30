@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ivantit66/onebase/internal/auth"
+	"github.com/boffik/onebase/internal/auth"
 )
 
 // Администратора отключают, пока он вводит код второго фактора на входе в

@@ -5,13 +5,13 @@ package ui
 
 import (
 	"fmt"
-	"github.com/ivantit66/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/metadata"
 	"github.com/shopspring/decimal"
 	"net/http"
 	"strconv"
 	"strings"
 
-	"github.com/ivantit66/onebase/internal/excel"
+	"github.com/boffik/onebase/internal/excel"
 )
 
 // excelNumberValue keeps values outside Excel's 15-digit precision as text.

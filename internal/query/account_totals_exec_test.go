@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/google/uuid"
-	"github.com/ivantit66/onebase/internal/dbtest"
-	"github.com/ivantit66/onebase/internal/metadata"
-	"github.com/ivantit66/onebase/internal/query"
-	"github.com/ivantit66/onebase/internal/storage"
+	
+	"github.com/boffik/onebase/internal/dbtest"
+	"github.com/boffik/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/query"
+	"github.com/boffik/onebase/internal/storage"
+  "github.com/google/uuid"
 )
 
 // Быстрый путь остатков бухрегистра через итоги (план 80) даёт те же сальдо, что и

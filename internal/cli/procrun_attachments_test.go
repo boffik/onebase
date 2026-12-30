@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/boffik/onebase/internal/project"
+	"github.com/boffik/onebase/internal/storage"
 	"github.com/google/uuid"
-	"github.com/ivantit66/onebase/internal/project"
-	"github.com/ivantit66/onebase/internal/storage"
 )
 
 // Use the registered CLI handler and the real HTTP S3 client. Background

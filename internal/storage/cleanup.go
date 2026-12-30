@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	oblog "github.com/ivantit66/onebase/internal/logging"
+	oblog "github.com/boffik/onebase/internal/logging"
 )
 
 // Уборка недописанных файлов вложений и блобов.

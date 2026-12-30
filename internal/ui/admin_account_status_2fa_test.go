@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/boffik/onebase/internal/auth"
 	"github.com/go-chi/chi/v5"
-	"github.com/ivantit66/onebase/internal/auth"
 	"github.com/stretchr/testify/require"
 )
 
