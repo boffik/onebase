@@ -110,7 +110,7 @@ func renderCanvasElement(buf *bytes.Buffer, en *formdoc.ElementNode, selectedID 
 
 	case metadata.FormElementPages:
 		fmt.Fprintf(buf, `<div class="%s" data-node-id="%s" data-kind="%s"%s>`,
-			elWrapClass("fc-pages", id, selectedID), id, kind, layoutStyleAttr(el))
+			elWrapClass("fc-pages", id, selectedID), id, kind, groupStyleAttr(el))
 		for i, p := range en.Children {
 			renderPageDropZone(buf, id, i)
 			if p == nil || p.El == nil {
@@ -279,6 +279,9 @@ type canvasElementInfo struct {
 	// Orientation — раскладка детей контейнера: ""/"vertical" или "horizontal".
 	Orientation  string `json:"orientation"`
 	EqualColumns bool   `json:"equalColumns"`
+	// Панель редактирует исходное значение, холст и предпросмотр применяют FormElementBackgroundCSS.
+	Background         string `json:"background"`
+	SupportsBackground bool   `json:"supportsBackground"`
 	// ShowTitle / Bordered — оформление группы: заголовок (<legend>) и рамка с
 	// внутренними отступами. Оба включены по умолчанию, поэтому панель свойств
 	// показывает их уже отмеченными, а YAML получает ключ только при отказе.
@@ -336,6 +339,32 @@ func canvasModel(doc *formdoc.Doc) (map[string]canvasElementInfo, error) {
 		for _, en := range ens {
 			el := en.El
 			info := canvasElementInfo{
+				NodeID:       en.NodeID,
+				ID:           el.ID,
+				Kind:         string(el.Kind),
+				Name:         el.Name,
+				DataPath:     el.DataPath,
+				Field:        el.FieldName,
+				Required:     el.Required,
+				ReadOnly:     el.ReadOnly,
+				Hint:         el.Hint,
+				Container:    el.IsContainer(),
+				Mask:         el.Mask,
+				InputMask:    el.InputMask,
+				FileType:     el.Type == "file",
+				Picture:      el.Picture,
+				Width:        el.Width,
+				Height:       el.Height,
+				HAlign:       el.HorizontalAlign,
+				VAlign:       el.VerticalAlign,
+				NoGrid:       el.NoGrid,
+				AutoSum:      el.AutoSum,
+				Orientation:  el.Orientation,
+				EqualColumns: el.EqualColumns,
+				Background:   el.Background,
+				View:         el.View,
+
+				SupportsBackground: metadata.FormElementSupportsBackground(el.Kind),
 				NodeID:        en.NodeID,
 				ID:            el.ID,
 				Kind:          string(el.Kind),
