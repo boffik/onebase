@@ -1,6 +1,6 @@
 package query
 
-import "github.com/ivantit66/onebase/internal/metadata"
+import "github.com/boffik/onebase/internal/metadata"
 
 // Object dates and register dates have different SQLite text encodings.
 // Only rewrite a comparison if both operands are direct, typed columns.

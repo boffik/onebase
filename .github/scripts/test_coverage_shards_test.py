@@ -17,7 +17,7 @@ import test_coverage_test as legacy
 
 
 RUNNER = Path(__file__).with_name("test-coverage-shards.py")
-PIPELINEHEALTH = "github.com/ivantit66/onebase/tools/pipelinehealth"
+PIPELINEHEALTH = "github.com/boffik/onebase/tools/pipelinehealth"
 LABELS = ["other", "pipelinehealth", "ui-1", "ui-2", "ui-3", "ui-4", "launcher-1", "launcher-2"]
 FAKE = legacy.FAKE_GO.replace("assert args[0] == 'test'", """
 if args == ['env', '-json', 'GOVERSION', 'GOOS', 'GOARCH', 'CGO_ENABLED']:

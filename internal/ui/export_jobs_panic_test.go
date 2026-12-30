@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	reportpkg "github.com/ivantit66/onebase/internal/report"
+	reportpkg "github.com/boffik/onebase/internal/report"
 )
 
 // Имитируем панику при подключении задачи к завершению работы сервера.

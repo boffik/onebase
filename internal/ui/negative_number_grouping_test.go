@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/boffik/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/report"
+	"github.com/boffik/onebase/internal/widget"
 	"github.com/go-chi/chi/v5"
-	"github.com/ivantit66/onebase/internal/metadata"
-	"github.com/ivantit66/onebase/internal/report"
-	"github.com/ivantit66/onebase/internal/widget"
 )
 
 // Отрицательные целые от −1 до −999999 и одно семизначное. Опасны случаи, где

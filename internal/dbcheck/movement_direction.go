@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ivantit66/onebase/internal/metadata"
+	"github.com/boffik/onebase/internal/metadata"
 )
 
 // Сверка итогов не замечает опечатку: обе суммы считают её расходом.

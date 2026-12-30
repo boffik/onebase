@@ -8,7 +8,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"github.com/ivantit66/onebase/internal/dsl/coltotal"
+	"github.com/boffik/onebase/internal/dsl/coltotal"
 )
 
 // ValueTable — in-memory таблица значений (ТаблицаЗначений), аналог типа 1С.

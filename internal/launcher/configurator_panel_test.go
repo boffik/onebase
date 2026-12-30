@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ivantit66/onebase/internal/auth"
+	"github.com/boffik/onebase/internal/auth"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 )

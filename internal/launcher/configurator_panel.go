@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/boffik/onebase/internal/metadata"
 	"github.com/go-chi/chi/v5"
-	"github.com/ivantit66/onebase/internal/metadata"
 )
 
 type entityPanel struct {

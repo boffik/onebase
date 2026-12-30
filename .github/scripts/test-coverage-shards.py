@@ -22,7 +22,7 @@ ENGINE = Path(__file__).with_name("test-coverage.py")
 spec = importlib.util.spec_from_file_location("coverage_engine", ENGINE)
 engine = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(engine)
-PIPELINEHEALTH = "github.com/ivantit66/onebase/tools/pipelinehealth"
+PIPELINEHEALTH = "github.com/boffik/onebase/tools/pipelinehealth"
 DEDICATED_PACKAGES = {engine.UI, engine.LAUNCHER, PIPELINEHEALTH}
 LABELS = ["other", "pipelinehealth", "ui-1", "ui-2", "ui-3", "ui-4", "launcher-1", "launcher-2"]
 POSTGRES_UI_SHARDS = [label for label in LABELS if label.startswith("ui-")]

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ivantit66/onebase/internal/httpservice"
+	"github.com/boffik/onebase/internal/httpservice"
 )
 
 // Callista подписывает GET /hs/telephony/line?did=… схемой v1 секундной меткой
